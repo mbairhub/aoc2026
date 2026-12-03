@@ -6,8 +6,7 @@ local idx = { r = 0, o = 1, y = 2, g = 3, b = 4, v = 5 }
 
 local pos, total = 0, 0
 for color in input:gmatch("%a") do
-  local target = assert(idx[color], "unknown color: " .. color)
-  local dist = (target - pos) % 6
+  local dist = (assert(idx[color], "unknown color: " .. color) - pos) % 6
   if dist == 0 then dist = 6 end
   total = total + dist
   pos = pos + dist

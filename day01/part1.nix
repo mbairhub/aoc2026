@@ -1,8 +1,6 @@
 input:
 let
-  ids =
-    builtins.filter (t: builtins.isString t && t != "")
-      (builtins.split "[[:space:]]+" input);
+  ids = builtins.filter (t: builtins.isString t && t != "") (builtins.split "[[:space:]]+" input);
   counts = builtins.mapAttrs (_: builtins.length) (builtins.groupBy (t: t) ids);
   byCount = builtins.sort (a: b: counts.${a} > counts.${b}) (builtins.attrNames counts);
   top3 = builtins.genList (i: builtins.elemAt byCount i) 3;

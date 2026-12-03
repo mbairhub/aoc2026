@@ -39,14 +39,12 @@ new-day day lang="":
         echo "kept existing $f"
       elif [ "$lang" = lua ]; then
         printf '%s\n' \
-          "-- Advent of Code 2026 — day $day, part $p" \
           'local dir = arg[0]:match("^(.*/)") or "./"' \
           'assert(io.open(dir .. "input.txt")):read("a")' \
           "error(\"day $day part $p: not implemented yet\")" \
           >"$f"
       else
         printf '%s\n' \
-          "# Advent of Code 2026 — day $day, part $p" \
           'input:' \
           "throw \"day $day part $p: not implemented yet\"" \
           >"$f"
