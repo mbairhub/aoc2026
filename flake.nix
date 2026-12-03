@@ -15,7 +15,18 @@
           "aarch64-linux"
           "x86_64-darwin"
           "aarch64-darwin"
-        ] (system: f nixpkgs.legacyPackages.${system});
+        ] (
+          system:
+          f (
+            import nixpkgs {
+              inherit system;
+              config = {
+                allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) [ "dyalog" ];
+                dyalog.acceptLicense = true;
+              };
+            }
+          )
+        );
     in
     {
       devShells = forAllSystems (pkgs: {
@@ -24,6 +35,7 @@
             just
             curl
             lua
+            dyalog
           ];
         };
       });

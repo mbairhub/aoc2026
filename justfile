@@ -26,8 +26,8 @@ new-day day lang="":
       lang=$(echo "${pick##* }" | tr '[:upper:]' '[:lower:]')
       echo "language picked: $pick"
     fi
-    if [ "$lang" != nix ] && [ "$lang" != lua ]; then
-      echo "error: no scaffolding for \"$lang\" (implemented: nix, lua)" >&2
+    if [ "$lang" != nix ] && [ "$lang" != lua ] && [ "$lang" != apl ]; then
+      echo "error: no scaffolding for \"$lang\" (implemented: nix, lua, apl)" >&2
       exit 1
     fi
     d=$(printf "day%02d" "$day")
@@ -37,6 +37,10 @@ new-day day lang="":
       f="$d/part$p.$lang"
       if [ -f "$f" ]; then
         echo "kept existing $f"
+      elif [ "$lang" = apl ]; then
+        printf '%s\n' \
+          "_ ← ⎕SH 'echo day $day part $p: not implemented yet >&2'" \
+          >"$f"
       elif [ "$lang" = lua ]; then
         printf '%s\n' \
           'local dir = arg[0]:match("^(.*/)") or "./"' \
@@ -74,8 +78,15 @@ solve day part="1":
       nix eval --impure --expr "import ./$d/part$p.nix (builtins.readFile ./$d/input.txt)"
     elif [ -f "$d/part$p.lua" ]; then
       {{dev}} lua "$d/part$p.lua"
+    elif [ -f "$d/part$p.apl" ]; then
+      out=$(AOCDATA="$d/input.txt" {{dev}} dyalog -q < "$d/part$p.apl" 2>/dev/null | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$') || true
+      if [ -z "$out" ]; then
+        echo "error: $d/part$p.apl printed no answer (stub or runtime error)" >&2
+        exit 1
+      fi
+      printf '%s\n' "$out"
     else
-      echo "error: no part $p implementation in $d/ (partN.nix or partN.lua)" >&2
+      echo "error: no part $p implementation in $d/ (partN.nix, partN.lua or partN.apl)" >&2
       exit 1
     fi
 
@@ -89,8 +100,16 @@ example day:
         nix eval --impure --expr "import ./$d/part$p.nix (builtins.readFile ./$f)"
       elif [ -f "$d/part$p.lua" ]; then
         {{dev}} lua "$d/part$p.lua" "$f"
+      elif [ -f "$d/part$p.apl" ]; then
+        local out
+        out=$(AOCDATA="$f" {{dev}} dyalog -q < "$d/part$p.apl" 2>/dev/null | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$') || true
+        if [ -z "$out" ]; then
+          echo "error: $d/part$p.apl printed no answer" >&2
+          return 1
+        fi
+        printf '%s\n' "$out"
       else
-        echo "error: no part $p implementation in $d/ (partN.nix or partN.lua)" >&2
+        echo "error: no part $p implementation in $d/ (partN.nix, partN.lua or partN.apl)" >&2
         return 1
       fi
     }
@@ -100,7 +119,7 @@ example day:
         echo "$out"
       else
         out=$(run_part "$d" "$p" "$d/example.txt" 2>&1 || true)
-        msg=$(echo "$out" | grep -Ev '^(warning:|stack traceback:|\s|\[C:)' | tail -1 | sed 's/^[[:space:]]*//')
+        msg=$(echo "$out" | sed '/^Dyalog APL/,/^Copyright/d' | grep -Ev '^(warning:|stack traceback:|\s|\[C:)' | tail -1 | sed 's/^[[:space:]]*//')
         echo "(failed: $msg)"
       fi
     done
