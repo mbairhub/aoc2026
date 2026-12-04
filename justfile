@@ -26,7 +26,7 @@ new-day day lang="":
       lang=$(echo "${pick##* }" | tr '[:upper:]' '[:lower:]')
       echo "language picked: $pick"
     fi
-    if [ "$lang" != nix ] && [ "$lang" != lua ] && [ "$lang" != apl ]; then
+    if [ "$lang" != nix ] && [ "$lang" != lua ] && [ "$lang" != apl ] && [ "$lang" != tcl ]; then
       echo "error: no scaffolding for \"$lang\" (implemented: nix, lua, apl)" >&2
       exit 1
     fi
@@ -40,6 +40,11 @@ new-day day lang="":
       elif [ "$lang" = apl ]; then
         printf '%s\n' \
           "_ ← ⎕SH 'echo day $day part $p: not implemented yet >&2'" \
+          >"$f"
+      elif [ "$lang" = tcl ]; then
+        printf '%s\n' \
+          'set fh [open [file join [file dirname [info script]] input.txt]]' \
+          "error \"day $day part $p: not implemented yet\"" \
           >"$f"
       elif [ "$lang" = lua ]; then
         printf '%s\n' \
@@ -78,6 +83,8 @@ solve day part="1":
       nix eval --impure --expr "import ./$d/part$p.nix (builtins.readFile ./$d/input.txt)"
     elif [ -f "$d/part$p.lua" ]; then
       {{dev}} lua "$d/part$p.lua"
+    elif [ -f "$d/part$p.tcl" ]; then
+      {{dev}} tclsh "$d/part$p.tcl"
     elif [ -f "$d/part$p.apl" ]; then
       out=$(AOCDATA="$d/input.txt" {{dev}} dyalog -q < "$d/part$p.apl" 2>/dev/null | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$') || true
       if [ -z "$out" ]; then
@@ -100,6 +107,8 @@ example day:
         nix eval --impure --expr "import ./$d/part$p.nix (builtins.readFile ./$f)"
       elif [ -f "$d/part$p.lua" ]; then
         {{dev}} lua "$d/part$p.lua" "$f"
+      elif [ -f "$d/part$p.tcl" ]; then
+        {{dev}} tclsh "$d/part$p.tcl" "$f"
       elif [ -f "$d/part$p.apl" ]; then
         local out
         out=$(AOCDATA="$f" {{dev}} dyalog -q < "$d/part$p.apl" 2>/dev/null | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$') || true
@@ -119,7 +128,7 @@ example day:
         echo "$out"
       else
         out=$(run_part "$d" "$p" "$d/example.txt" 2>&1 || true)
-        msg=$(echo "$out" | sed '/^Dyalog APL/,/^Copyright/d' | grep -Ev '^(warning:|stack traceback:|\s|\[C:)' | tail -1 | sed 's/^[[:space:]]*//')
+        msg=$(echo "$out" | sed '/^Dyalog APL/,/^Copyright/d' | grep -Ev '^(warning:|stack traceback:|\s|\[C:|")' | tail -1 | sed 's/^[[:space:]]*//')
         echo "(failed: $msg)"
       fi
     done

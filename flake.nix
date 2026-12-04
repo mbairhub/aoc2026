@@ -36,6 +36,7 @@
             curl
             lua
             dyalog
+            tcl
           ];
         };
       });
