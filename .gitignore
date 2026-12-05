@@ -2,3 +2,5 @@
 /result
 .apl.history
 *.txt
+# Gleam build outputs
+day05/build/

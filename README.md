@@ -10,7 +10,7 @@ The oracle has spoken:
 - day02: Lua :smiley:
 - day03: APL :dizzy_face: (in the end AI, helped more than I liked)
 - day04: TCL :expressionless:
-- day05: Gleam
+- day05: Gleam :relaxed:
 - day06: BQN
 - day07: Uiua
 - day08: Nim

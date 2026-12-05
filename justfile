@@ -92,6 +92,9 @@ solve day part="1":
         exit 1
       fi
       printf '%s\n' "$out"
+    elif [ -f "$d/src/part$p.gleam" ]; then
+      f=$(realpath "$d/input.txt")
+      {{dev}} sh -c "cd '$d' && gleam run -m part$p -- '$f'"
     else
       echo "error: no part $p implementation in $d/ (partN.nix, partN.lua or partN.apl)" >&2
       exit 1
@@ -117,6 +120,10 @@ example day:
           return 1
         fi
         printf '%s\n' "$out"
+      elif [ -f "$d/src/part$p.gleam" ]; then
+        local abs
+        abs=$(realpath "$f")
+        {{dev}} sh -c "cd '$d' && gleam run -m part$p -- '$abs'"
       else
         echo "error: no part $p implementation in $d/ (partN.nix, partN.lua or partN.apl)" >&2
         return 1

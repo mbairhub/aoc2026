@@ -37,6 +37,8 @@
             lua
             dyalog
             tcl
+            gleam
+            beamPackages.erlang
           ];
         };
       });
